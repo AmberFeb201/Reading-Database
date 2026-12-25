@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>ねりま読書記録</title>
+<style>
+:root{
+  --green:#527b65;--green-dark:#365b47;--green-pale:#edf3ee;
+  --ink:#242a26;--muted:#68736c;--line:#e3e9e4;--paper:#fff;
+  --soft:#f7f9f7;--shadow:0 2px 12px rgba(35,65,45,.045);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",
+  "Yu Gothic",Meiryo, sans-serif;line-height:1.7}
+a{color:var(--green-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input{font:inherit}
+button{cursor:pointer}
+.wrap{width:min(920px,100% - 36px);margin:0 auto}
+header{padding:30px 0 22px;border-bottom:1px solid var(--line)}
+.brand{display:inline-block;color:var(--ink);font-size:1.55rem;
+  font-weight:700;letter-spacing:.045em}
+.brand:hover{text-decoration:none}
+.brand-sub{margin-top:2px;color:var(--muted);font-size:.68rem;letter-spacing:.16em}
+main{padding:28px 0 64px}
+h1{font-size:1.55rem;line-height:1.35;margin:0 0 8px}
+h2{font-size:1.12rem;margin:0 0 14px}
+h3{font-size:1rem;margin:0 0 8px}
+.lead{color:var(--muted);font-size:.9rem;margin:0 0 24px}
+.total{font-size:clamp(2.4rem,8vw,3.5rem);font-weight:650;letter-spacing:-.04em;line-height:1.1}
+.total-unit{font-size:1rem;font-weight:400;color:var(--muted);margin-left:6px}
+.section{margin-top:34px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:13px}
+.section-head h2{margin:0}
+.section-note{font-size:.78rem;color:var(--muted)}
+.database-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nav-card{display:block;border:1px solid var(--line);border-radius:10px;padding:15px 16px;
+  background:#fff;color:var(--ink);transition:background .15s,border-color .15s}
+.nav-card:hover{background:var(--green-pale);border-color:#cbd9ce;text-decoration:none}
+.nav-title{font-weight:650;color:var(--green-dark)}
+.nav-desc{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}
+.year-list{display:grid;gap:11px}
+.year-row{display:grid;grid-template-columns:76px minmax(60px,1fr) 52px;gap:12px;align-items:center}
+.year-label{font-size:.88rem;font-variant-numeric:tabular-nums}
+.bar-track{height:9px;background:#edf1ed;border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;background:#789b83;border-radius:20px;min-width:2px}
+.year-count{text-align:right;font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.recent-list{border-top:1px solid var(--line)}
+.book{padding:15px 0;border-bottom:1px solid var(--line)}
+.book-title{font-weight:650;font-size:1rem;line-height:1.55;overflow-wrap:anywhere}
+.book-meta{font-size:.81rem;color:var(--muted);margin-top:3px}
+.book-label{font-size:.76rem;color:#778179;margin-top:2px}
+.book details{margin-top:8px;font-size:.86rem}
+.book summary{color:var(--green-dark);cursor:pointer;font-size:.82rem}
+.review{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;color:#424b45}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
+.search{flex:1 1 220px;min-width:0;padding:10px 12px;border:1px solid #d7dfd8;border-radius:8px;background:#fff}
+.action{padding:9px 12px;border:1px solid #d7dfd8;border-radius:8px;background:#fff;color:var(--green-dark)}
+.action:hover,.action.active{background:var(--green-pale);border-color:#b8cbbd}
+.action.primary{background:var(--green);border-color:var(--green);color:white}
+.filter-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;color:var(--muted);font-size:.84rem}
+.clear-link{font-size:.82rem}
+.result-count{font-size:.84rem;color:var(--muted);margin:12px 0 4px}
+.table-list{border-top:1px solid var(--line)}
+.aggregate-list{border-top:1px solid var(--line)}
+.aggregate-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:11px 2px;border-bottom:1px solid var(--line)}
+.aggregate-row button{border:0;background:none;padding:2px 0;text-align:left;color:var(--green-dark);font:inherit}
+.aggregate-row button:hover{text-decoration:underline}
+.aggregate-count{white-space:nowrap;color:var(--muted);font-size:.86rem}
+.back{display:inline-block;margin-bottom:16px;color:var(--green-dark);font-size:.85rem}
+.empty{padding:28px 0;color:var(--muted);text-align:center}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);font-size:.74rem}
+@media(min-width:680px){
+  header{padding:38px 0 26px}
+  main{padding-top:36px}
+  .database-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .nav-card{min-height:98px}
+}
+@media(max-width:420px){
+  .wrap{width:calc(100% - 28px)}
+  .year-row{grid-template-columns:62px minmax(40px,1fr) 46px;gap:8px}
+  .nav-card{padding:13px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#" id="brand">ねりま読書記録</a>
+  <div class="brand-sub">PERSONAL READING ARCHIVE</div>
+</div></header>
+<main class="wrap" id="main" aria-live="polite">
+  <p class="empty">読書記録を読み込んでいます。</p>
+</main>
+<footer><div class="wrap">ねりま読書記録</div></footer>
+<script>
+const main=document.querySelector('#main');
+const names={home:'トップ',all:'読了本一覧',year:'年別集計',author:'著者別集計',label:'レーベル別集計'};
+let books=[],page='home',scope=null,linkedOnly=false,query='';
+
+function el(tag,text){
+  const node=document.createElement(tag);
+  if(text!==undefined) node.textContent=text;
+  return node;
+}
+function button(text,fn,cls='action'){
+  const b=el('button',text);b.type='button';b.className=cls;b.addEventListener('click',fn);return b;
+}
+function go(nextPage,filter=null){
+  page=nextPage;scope=filter;linkedOnly=false;query='';render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function getYear(book){
+  const m=String(book.date||'').match(/^(\d{4})/);
+  return m?m[1]:'日付不明';
+}
+function fieldValue(book,key){
+  return key==='year'?getYear(book):(String(book[key]||'').trim()||'未設定');
+}
+function hasLink(book){return /^https?:\/\//i.test(String(book.url||''));}
+function validDate(book){
+  const d=String(book.date||'');
+  const t=Date.parse(d);
+  return Number.isFinite(t)?t:0;
+}
+function addBook(parent,book){
+  const article=el('article');article.className='book';
+  const title=el('div');title.className='book-title';
+  if(hasLink(book)){
+    const a=el('a',book.title||'（書名なし）');a.href=book.url;a.target='_blank';
+    a.rel='noopener noreferrer';title.append(a);
+  }else title.textContent=book.title||'（書名なし）';
+  article.append(title);
+  const meta=el('div',`${book.author||'著者未設定'}　／　${book.date||'読了日未設定'}`);
+  meta.className='book-meta';article.append(meta);
+  if(book.label){const label=el('div',book.label);label.className='book-label';article.append(label);}
+  if(book.review){
+    const details=el('details'),summary=el('summary','感想を読む');
+    const review=el('p',book.review);review.className='review';
+    details.append(summary,review);article.append(details);
+  }
+  parent.append(article);
+}
+function section(title,content,note=''){
+  const wrap=el('section');wrap.className='section';
+  const head=el('div');head.className='section-head';
+  const h=el('h2',title);head.append(h);
+  if(note){const n=el('span',note);n.className='section-note';head.append(n);}
+  wrap.append(head,content);return wrap;
+}
+function renderHome(){
+  const intro=el('section');
+  const total=el('div',books.length.toLocaleString('ja-JP'));total.className='total';
+  const unit=el('span','冊');unit.className='total-unit';total.append(unit);
+  intro.append(total,el('p','これまでに読了した本'));intro.lastChild.className='lead';
+  main.append(intro);
+
+  const grid=el('div');grid.className='database-grid';
+  const cards=[
+    ['読了本一覧','すべての読書記録を検索','all'],
+    ['年別集計','年ごとの読了冊数','year'],
+    ['著者別集計','著者ごとの読了冊数','author'],
+    ['レーベル別集計','レーベルごとの読了冊数','label']
+  ];
+  for(const [title,desc,target] of cards){
+    const a=el('a');a.href='#';a.className='nav-card';a.addEventListener('click',e=>{e.preventDefault();go(target);});
+    const t=el('span',title);t.className='nav-title';
+    const d=el('span',desc);d.className='nav-desc';a.append(t,d);grid.append(a);
+  }
+  main.append(section('データベース',grid));
+
+  const counts=new Map();
+  for(const b of books){const y=getYear(b);if(y!=='日付不明')counts.set(y,(counts.get(y)||0)+1);}
+  const years=[...counts].sort((a,b)=>b[0].localeCompare(a[0]));
+  const max=Math.max(1,...years.map(x=>x[1]));
+  const chart=el('div');chart.className='year-list';
+  for(const [year,count] of years){
+    const row=el('div');row.className='year-row';
+    const label=el('span',year+'年');label.className='year-label';
+    const track=el('div');track.className='bar-track';
+    const fill=el('div');fill.className='bar-fill';fill.style.width=(count/max*100)+'%';track.append(fill);
+    const n=el('span',count+'冊');n.className='year-count';
+    row.append(label,track,n);row.style.cursor='pointer';row.title=year+'年の読了本を見る';
+    row.addEventListener('click',()=>go('all',{key:'year',value:year}));
+    chart.append(row);
+  }
+  main.append(section('読書の記録',chart,'各年の読了冊数'));
+
+  const recent=[...books].filter(b=>validDate(b)>0).sort((a,b)=>validDate(b)-validDate(a)).slice(0,5);
+  const recentList=el('div');recentList.className='recent-list';
+  for(const b of recent)addBook(recentList,b);
+  main.append(section('最近の読了本',recentList,'直近5冊'));
+}
+function renderAggregate(){
+  main.append(el('a','← トップページ'));main.lastChild.className='back';main.lastChild.href='#';
+  main.lastChild.addEventListener('click',e=>{e.preventDefault();go('home');});
+  main.append(el('h1',names[page]));
+  const counts=new Map();
+  for(const b of books){const k=fieldValue(b,page);counts.set(k,(counts.get(k)||0)+1);}
+  let entries=[...counts.entries()];
+  if(page==='year')entries.sort((a,b)=>b[0].localeCompare(a[0]));
+  else entries.sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja'));
+  const list=el('div');list.className='aggregate-list';
+  for(const [value,count] of entries){
+    const row=el('div');row.className='aggregate-row';
+    row.append(button(value,()=>go('all',{key:page,value},'action')));
+    const n=el('span',count.toLocaleString('ja-JP')+'冊');n.className='aggregate-count';
+    row.append(n);list.append(row);
+  }
+  main.append(list);
+}
+function renderList(){
+  const back=el('a','← トップページ');back.href='#';back.className='back';
+  back.addEventListener('click',e=>{e.preventDefault();go('home');});main.append(back);
+  main.append(el('h1','読了本一覧'));
+  const toolbar=el('div');toolbar.className='toolbar';
+  const input=el('input');input.type='search';input.className='search';
+  input.placeholder='書名・著者・感想・レーベルを検索';input.value=query;
+  const linkButton=button(linkedOnly?'リンクあり：ON':'リンクあり',()=>{
+    linkedOnly=!linkedOnly;renderListResults();
+  },'action'+(linkedOnly?' active':''));
+  toolbar.append(input,linkButton,button('全件表示',()=>go('all'),'action'));
+  main.append(toolbar);
+  const filterInfo=el('div');filterInfo.className='filter-info';
+  if(scope){
+    const text=el('span',`${names[scope.key]}：${scope.value}`);filterInfo.append(text);
+    filterInfo.append(button('絞り込み解除',()=>{scope=null;renderListResults();},'action'));
+  }
+  if(linkedOnly)filterInfo.append(el('span','リンクありのみ'));
+  main.append(filterInfo);
+  const count=el('p');count.className='result-count';main.append(count);
+  const list=el('div');list.className='table-list';main.append(list);
+
+  function renderListResults(){
+    query=input.value;
+    list.replaceChildren();
+    let rows=books.filter(b=>{
+      const matchesScope=!scope||fieldValue(b,scope.key)===scope.value;
+      const matchesLink=!linkedOnly||hasLink(b);
+      const haystack=[b.title,b.author,b.review,b.label].join(' ').toLocaleLowerCase();
+      return matchesScope&&matchesLink&&haystack.includes(query.toLocaleLowerCase());
+    });
+    count.textContent=rows.length.toLocaleString('ja-JP')+'冊';
+    if(!rows.length){list.append(el('p','該当する本はありません。')).className='empty';return;}
+    for(const b of rows)addBook(list,b);
+  }
+  input.addEventListener('input',renderListResults);
+  linkButton.addEventListener('click',()=>{linkButton.textContent=linkedOnly?'リンクあり：ON':'リンクあり';linkButton.classList.toggle('active',linkedOnly);filterInfo.replaceChildren();if(scope){filterInfo.append(el('span',`${names[scope.key]}：${scope.value}`));filterInfo.append(button('絞り込み解除',()=>{scope=null;renderListResults();filterInfo.replaceChildren();},'action'));}if(linkedOnly)filterInfo.append(el('span','リンクありのみ'));});
+  renderListResults();
+}
+function render(){
+  main.replaceChildren();
+  if(page==='home')renderHome();
+  else if(page==='all')renderList();
+  else renderAggregate();
+}
+document.querySelector('#brand').addEventListener('click',e=>{e.preventDefault();go('home');});
+fetch('archive.json',{cache:'no-store'})
+ .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+ .then(d=>{books=Array.isArray(d.books)?d.books:[];render();})
+ .catch(()=>{main.replaceChildren(el('p','archive.json を読み込めませんでした。GitHub Pagesに archive.json が配置されているか確認してください。'));});
+</script>
+</body>
+</html>
