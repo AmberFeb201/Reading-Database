@@ -1,0 +1,19 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>読書記録</title>
+<style>body{font-family:system-ui,sans-serif;max-width:1000px;margin:auto;padding:16px;color:#222;background:white}button,input,select{font:inherit;padding:8px;margin:3px;border:1px solid #bbb;border-radius:6px;background:white}button{cursor:pointer}a{color:#286b50}nav{display:flex;flex-wrap:wrap;gap:4px}article{border-bottom:1px solid #ddd;padding:12px 0}small{color:#555}pre{white-space:pre-wrap;font:inherit}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;text-align:left;padding:8px}h1{font-size:1.5rem} .tools{display:flex;flex-wrap:wrap;align-items:center}</style>
+<h1>読書記録</h1><nav id="nav"></nav><main id="main"></main>
+<script>
+const main=document.querySelector('#main'), nav=document.querySelector('#nav');
+let books=[],page='home',filter='',query='';
+const names={home:'トップ',all:'読了本一覧',year:'年別集計',author:'著者別集計',label:'レーベル別集計'};
+function el(tag,txt){let e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e}
+function btn(txt,fn){let b=el('button',txt);b.onclick=fn;return b}
+function go(p,f=''){page=p;filter=f;query='';render()}
+for(let [k,v] of Object.entries(names))nav.append(btn(v,()=>go(k)));
+function year(b){return (b.date||'').match(/^\d{4}/)?.[0]||'不明'}
+function key(b,k){return k==='year'?year(b):(b[k]||'未設定')}
+function render(){main.replaceChildren();if(page==='home'){main.append(el('p',`読了冊数：${books.length}冊`));return}
+if(page!=='all'){main.append(el('h2',names[page]));let m=new Map();for(let b of books){let k=key(b,page);m.set(k,(m.get(k)||0)+1)}let entries=[...m];entries.sort(page==='year'?(a,b)=>b[0].localeCompare(a[0]):(a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja'));let table=el('table');for(let [k,n] of entries){let tr=el('tr'),td=el('td');td.append(btn(k,()=>go('all',page+'|'+k)));tr.append(td,el('td',n+'冊'));table.append(tr)}main.append(table);return}
+main.append(el('h2','読了本一覧'));let tools=el('div');tools.className='tools';let input=el('input');input.placeholder='書名・著者・感想を検索';input.value=query;tools.append(input,btn('全件表示',()=>go('all')),btn('感想リンクあり',()=>go('all','linked')));main.append(tools);if(filter)main.append(el('p','絞り込み：'+filter.replace('|','：')));let count=el('p'),list=el('section');main.append(count,list);
+function draw(){list.replaceChildren();let [k,...rest]=filter.split('|'),v=rest.join('|');let rows=books.filter(b=>(!filter||(filter==='linked'?!!b.url:key(b,k)===v))&&[b.title,b.author,b.review,b.label].join(' ').toLowerCase().includes(query.toLowerCase()));count.textContent=rows.length+'冊';for(let b of rows){let a=el('article'),h=el('strong');if(/^https?:\/\//i.test(b.url)){let link=el('a',b.title);link.href=b.url;link.target='_blank';link.rel='noopener noreferrer';h.append(link)}else h.textContent=b.title;a.append(h,el('div',`${b.author} ／ ${b.label} ／ ${b.date}`));if(b.review){let d=el('details'),s=el('summary','感想');d.append(s,el('pre',b.review));a.append(d)}list.append(a)}}input.oninput=()=>{query=input.value;draw()};draw()}
+fetch('archive.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{books=d.books||[];render()}).catch(()=>main.append(el('p','archive.json を読み込めませんでした。')));
+</script></html>
